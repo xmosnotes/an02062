@@ -106,7 +106,7 @@ pipeline {
         always {
             publishGitHubCheck(
                 artifactPatterns: [
-                    "documentation": "doc/_build/html/index.html"
+                    "documentation": "_xmosdoc_output/html/index.html"
                 ]
             )
         }
