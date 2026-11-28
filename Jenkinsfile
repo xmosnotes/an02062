@@ -3,6 +3,7 @@
 @Library('xmos_jenkins_shared_library@v0.54.0') _
 
 getApproval()
+publishGitHubCheck(status: 'start')
 pipeline {
 
     agent none
@@ -100,4 +101,14 @@ pipeline {
             }
         }
     } // stages
+
+    post {
+        always {
+            publishGitHubCheck(
+                artifactPatterns: [
+                    "documentation": "doc/_build/html/index.html"
+                ]
+            )
+        }
+    }
 } // pipeline
