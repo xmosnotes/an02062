@@ -287,16 +287,14 @@ static void sendMDNSResponse(client interface usb_cdc_ncm_if cdc_ncm, unsigned i
 }
 
 /* Task to handle Ethernet frames received from USB endpoints */
-void EthernetFrameHandler(client interface usb_cdc_ncm_if cdc_ncm)
+void EthernetFrameHandler(client interface usb_cdc_ncm_if cdc_ncm,
+                          client interface board_gpio_if gpio)
 {
     unsigned int rx_buf[MAX_FRAME_SIZE/sizeof(int)];
     unsigned rx_len;
 
     unsigned int tx_buf[MAX_FRAME_SIZE/sizeof(int)];
     unsigned tx_len;
-
-    /* Start with all LEDs off, they are controlled from the web page */
-    ledsSet(0);
 
     printstrln("--XMOS USB CDC-NCM Class demo--");
     printstr("\nServer IP Address: ");
@@ -421,7 +419,7 @@ void EthernetFrameHandler(client interface usb_cdc_ncm_if cdc_ncm)
                 }
             } else if (protocol == 0x6) { // TCP
                 stats.tcp_rx_packets++;
-                processTCPPacket(rx_buf, rx_len, tx_buf, tx_len);
+                processTCPPacket(rx_buf, rx_len, tx_buf, tx_len, gpio);
                 if(tx_len) {
                     cdc_ncm.send_frame((tx_buf, unsigned char[]), tx_len);
                     stats.total_tx_packets++;

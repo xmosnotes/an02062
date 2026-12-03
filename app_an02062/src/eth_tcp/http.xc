@@ -20,7 +20,6 @@
  * response limit, even when all packet counters grow to ten digits. */
 static char body[HTTP_MAX_RESPONSE - 100 + 1];
 static char response[HTTP_MAX_RESPONSE + 1];
-static unsigned bodyLen;
 
 /* Poll only after the preceding request completes. Compare against the state
  * rendered into the page, so changes before the first poll are not missed.
@@ -65,20 +64,20 @@ static const char pageStyle[] =
     "a:hover,a:focus{background:#c5e2ff}"
     "@media(max-width:500px){body{margin:16px auto}td{padding:8px}}";
 
-/* Append formatted text to the page body, truncating if it does not fit */
+/* Stop building the page if it would exceed the response budget. */
 #define APPEND(...) \
     do { \
         int n = snprintf(body + bodyLen, sizeof(body) - bodyLen, __VA_ARGS__); \
-        if (n > 0) bodyLen += n; \
-        if (bodyLen >= sizeof(body)) bodyLen = sizeof(body) - 1; \
+        if (n < 0 || (unsigned)n >= sizeof(body) - bodyLen) return 0; \
+        bodyLen += n; \
     } while (0)
 
-static void buildPage(void)
+static int buildPage(client interface board_gpio_if gpio)
 {
-    unsigned leds = ledsGet();
-    unsigned buttons = buttonsGet();
+    unsigned leds = gpio.get_leds();
+    unsigned buttons = gpio.get_buttons();
 
-    bodyLen = 0;
+    unsigned bodyLen = 0;
 
     APPEND("<!DOCTYPE html>\n<html><head><title>XMOS CDC-NCM</title>\n"
            "<meta name=viewport content=\"width=device-width\">\n"
@@ -90,10 +89,15 @@ static void buildPage(void)
     /* Board controls. Each link carries the complete LED mask to apply, so
      * refreshing the page does not change the LEDs again */
     APPEND("<h2>Board controls</h2>\n<table>\n");
+#ifdef AN02062_AIV
+    static const char ledLabels[NUM_LEDS][10] = {"Green LED", "Red LED"};
+#else
+    static const char ledLabels[NUM_LEDS][10] = {"LED 0", "LED 1", "LED 2", "LED 3"};
+#endif
     for (int i = 0; i < NUM_LEDS; i++) {
         unsigned ledOn = (leds >> i) & 1;
-        APPEND("<tr><td>LED %d</td><td class=%s>%s</td><td><a href=\"/?led=%u\">Turn %s</a></td></tr>\n",
-               i, ledOn ? "on" : "off", ledOn ? "On" : "Off",
+        APPEND("<tr><td>%s</td><td class=%s>%s</td><td><a href=\"/?led=%u\">Turn %s</a></td></tr>\n",
+               ledLabels[i], ledOn ? "on" : "off", ledOn ? "On" : "Off",
                leds ^ (1 << i), ledOn ? "off" : "on");
     }
     for (int i = 0; i < NUM_BUTTONS; i++) {
@@ -115,6 +119,13 @@ static void buildPage(void)
     APPEND("<tr><td>Bytes received</td><td>%u</td></tr>\n", stats.total_rx_bytes);
     APPEND("<tr><td>Bytes transmitted</td><td>%u</td></tr>\n", stats.total_tx_bytes);
     APPEND("</table>\n<p><a href=\"/\">Refresh</a></p>\n</body></html>\n");
+    return 1;
+}
+
+static void sendTooLong(unsigned int rsp_packet[], unsigned &rsp_len)
+{
+    tcpString("HTTP/1.0 500 Internal Server Error\r\nContent-Length: 0\r\n\r\n",
+              rsp_packet, rsp_len);
 }
 
 static void sendResponse(const char content_type[], const char content[],
@@ -124,22 +135,25 @@ static void sendResponse(const char content_type[], const char content[],
     int n = snprintf(response, sizeof(response),
                      "HTTP/1.0 200 OK\r\nContent-Type: %s\r\n"
                      "Cache-Control: no-store\r\nContent-Length: %u\r\n\r\n%s",
-                     content_type, strlen(content), content);
+                     content_type, (unsigned)strlen(content), content);
     if (n < 0 || n >= sizeof(response)) {
-        tcpString("HTTP/1.0 500 Internal Server Error\r\nContent-Length: 0\r\n\r\n",
-                  rsp_packet, rsp_len);
+        sendTooLong(rsp_packet, rsp_len);
         return;
     }
     tcpString(response, rsp_packet, rsp_len);
 }
 
-static void sendPage(unsigned int rsp_packet[], unsigned &rsp_len)
+static void sendPage(unsigned int rsp_packet[], unsigned &rsp_len,
+                     client interface board_gpio_if gpio)
 {
-    buildPage();
-    sendResponse("text/html", body, rsp_packet, rsp_len);
+    if (buildPage(gpio))
+        sendResponse("text/html", body, rsp_packet, rsp_len);
+    else
+        sendTooLong(rsp_packet, rsp_len);
 }
 
-void httpProcess(unsigned int packet[], int charOffset, int packetLength, unsigned int rsp_packet[], unsigned &rsp_len)
+void httpProcess(unsigned int packet[], int charOffset, int packetLength,
+                 unsigned int rsp_packet[], unsigned &rsp_len, client interface board_gpio_if gpio)
 {
     char request[REQ_LEN];
     int len = (packetLength < REQ_LEN - 1) ? packetLength : REQ_LEN - 1;
@@ -151,7 +165,7 @@ void httpProcess(unsigned int packet[], int charOffset, int packetLength, unsign
 
     if (strncmp(request, "GET /buttons ", 13) == 0) {
         char state[12];
-        snprintf(state, sizeof(state), "%u\n", buttonsGet());
+        snprintf(state, sizeof(state), "%u\n", gpio.get_buttons());
         sendResponse("text/plain", state, rsp_packet, rsp_len);
     } else if (strncmp(request, "GET /buttons.js ", 16) == 0) {
         sendResponse("application/javascript", buttonScript, rsp_packet, rsp_len);
@@ -159,14 +173,19 @@ void httpProcess(unsigned int packet[], int charOffset, int packetLength, unsign
         sendResponse("text/css", pageStyle, rsp_packet, rsp_len);
     } else if (strncmp(request, "GET /?led=", 10) == 0) {
         /* Set the LEDs from the decimal mask in the URL, then return the page */
+        const unsigned maxMask = (1u << NUM_LEDS) - 1;
         unsigned mask = 0;
-        for (int i = 10; request[i] >= '0' && request[i] <= '9'; i++) {
-            mask = (mask * 10) + (request[i] - '0');
+        int i = 10;
+        while (mask <= maxMask && request[i] >= '0' && request[i] <= '9')
+            mask = (mask * 10) + (request[i++] - '0');
+        if (i > 10 && request[i] == ' ' && mask <= maxMask) {
+            gpio.set_leds(mask);
+            sendPage(rsp_packet, rsp_len, gpio);
+            return;
         }
-        ledsSet(mask);
-        sendPage(rsp_packet, rsp_len);
-    } else if ((strncmp(request, "GET / ", 6) == 0) || (strncmp(request, "GET /?", 6) == 0)) {
-        sendPage(rsp_packet, rsp_len);
+        tcpString("HTTP/1.0 404 NOT FOUND\r\n\r\n", rsp_packet, rsp_len);
+    } else if (strncmp(request, "GET / ", 6) == 0) {
+        sendPage(rsp_packet, rsp_len, gpio);
     } else {
         /* Anything else, e.g. /favicon.ico */
         tcpString("HTTP/1.0 404 NOT FOUND\r\n\r\n", rsp_packet, rsp_len);

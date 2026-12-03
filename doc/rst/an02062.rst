@@ -18,7 +18,8 @@ one transfer, called a Network Transfer Block (NTB). This reduces the
 per-transfer overhead, while the application still sends and receives
 individual Ethernet frames.
 
-The example runs on the XK-EVK-XU316 board and is built with XTC Tools 15.3.1.
+The example targets the XK-EVK-XU316 and XK-EVK-XU316-AIV boards and is built
+with XTC Tools 15.3.1.
 It reuses the web demo from AN00131 on top of a new NCM transport. The device
 is a network endpoint only: it does not bridge to a physical Ethernet port or
 route traffic to the Internet.
@@ -231,6 +232,9 @@ in :numref:`task_diagram`:
 
    Task diagram of the CDC-NCM example
 
+``BoardGpio`` handles requests from the web server on the tile that owns the
+board's GPIO ports: tile 0 on XK-EVK-XU316 and tile 1 on XK-EVK-XU316-AIV.
+
 The endpoint task has one 4 KiB receive NTB, two 4 KiB transmit NTBs and a
 separate buffer that receives each USB OUT packet. Nothing is allocated
 dynamically. An OUT packet is copied into the receive NTB only after its length
@@ -305,6 +309,17 @@ resolve this name, browse to ``http://169.254.85.85/`` instead. The page shows:
 * The state of each push button.
 * Counts of the Ethernet packets and bytes received and transmitted.
 
+Each LED link sets the complete LED state as a decimal bit mask:
+
+* On XK-EVK-XU316, masks range from 0 to 15. For example, ``/?led=5`` turns on
+  LEDs 0 and 2 and turns off LEDs 1 and 3. The page shows both push buttons.
+* On XK-EVK-XU316-AIV, the page shows one push button and separate controls
+  for the green and red channels of the bi-colour LED. Use ``/?led=1`` for
+  green, ``/?led=2`` for red, ``/?led=3`` for both, or ``/?led=0`` for off.
+
+Invalid LED requests leave the current state unchanged. The page highlights
+lit LED channels and pressed buttons in green.
+
 The page updates when a button is pressed or released. It loads a script,
 ``/buttons.js``, which requests the button state from ``/buttons`` every 250
 milliseconds and reloads the page when the state changes. The script waits for
@@ -329,33 +344,42 @@ Building the example
 ====================
 
 Install XTC Tools 15.3.1 and CMake 3.21 or later, and activate the XTC
-environment in the shell used for the build. From the repository root::
+environment in the shell used for the build. For the default XK-EVK-XU316
+target, run the following from the repository root::
 
     cd app_an02062
     cmake -G "Unix Makefiles" -B build
     xmake -j -C build
 
+For XK-EVK-XU316-AIV, run the following from ``app_an02062``::
+
+    cmake -G "Unix Makefiles" -B build_aiv -DAN02062_BOARD=XK-EVK-XU316-AIV
+    xmake -j -C build_aiv
+
 The first build fetches ``lib_xud(4.0.1)``, ``lib_logging(3.5.0)`` and
 ``lib_xassert(5.1.0)`` into the sandbox, along with ``lib_basix``, which they
-depend on. The versions used are recorded in ``build/manifest.txt``.
+depend on. The versions used are recorded in ``manifest.txt`` in the selected
+build directory.
 
-The executable is ``app_an02062/bin/app_an02062.xe``. The repository root also
-has a CMake entry point. Use one or the other, not both with the same build
-directory.
+From ``app_an02062``, the executables are ``bin/app_an02062.xe`` for XK-EVK-XU316
+and ``bin/aiv/app_an02062_aiv.xe`` for XK-EVK-XU316-AIV. The repository root
+also has a CMake entry point. Use one or the other with each build directory.
 
 Running the example
 ===================
 
-Connect the board's XTAG debug interface and power the board as described in the
-XK-EVK-XU316 hardware documentation. From ``app_an02062``::
+Connect the board's XTAG debug interface and power the board as described in its
+hardware documentation. From ``app_an02062``, use the command for your board::
 
     xrun --xscope bin/app_an02062.xe
+    xrun --xscope bin/aiv/app_an02062_aiv.xe
 
-On Windows, use ``bin\app_an02062.xe``. The application prints its address and
-URL over xSCOPE. ``xrun`` loads the application into RAM only. To have the board
-boot it without an XTAG, program it into flash instead::
+On Windows, use backslashes in the executable path. The application prints its
+address and URL over xSCOPE. ``xrun`` loads the application into RAM only. To
+boot without an XTAG, pass the executable for your board to ``xflash`` instead::
 
     xflash bin/app_an02062.xe
+    xflash bin/aiv/app_an02062_aiv.xe
 
 Connect a USB data cable between the host and the board's application USB
 connector, which is separate from the XTAG connector. The host should create an

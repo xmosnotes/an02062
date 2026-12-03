@@ -33,6 +33,7 @@ int main() {
     chan c_ep_out[XUD_EP_COUNT_OUT], c_ep_in[XUD_EP_COUNT_IN];
     interface usb_cdc_ncm_if cdc_ncm;
     interface ncm_control_if control;
+    interface board_gpio_if gpio;
 
     /* 'Par' statement to run the following tasks in parallel */
     par
@@ -45,7 +46,8 @@ int main() {
 
         on USB_TILE: CdcNcmEndpointsHandler(c_ep_in[1], c_ep_out[1], c_ep_in[2], cdc_ncm, control);
 
-        on USB_TILE: EthernetFrameHandler(cdc_ncm);
+        on USB_TILE: EthernetFrameHandler(cdc_ncm, gpio);
+        on GPIO_TILE: BoardGpio(gpio);
     }
     return 0;
 }

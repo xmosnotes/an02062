@@ -4,7 +4,10 @@
 #ifndef _FEMTOTCP_H_
 #define _FEMTOTCP_H_
 
-void processTCPPacket(unsigned int packet[], unsigned len, unsigned int rsp_packet[], unsigned &rsp_len);
+#include "gpio.h"
+
+void processTCPPacket(unsigned int packet[], unsigned len, unsigned int rsp_packet[],
+                      unsigned &rsp_len, client interface board_gpio_if gpio);
 
 void tcpString(char s[], unsigned int rsp_packet[], unsigned &rsp_len);
 

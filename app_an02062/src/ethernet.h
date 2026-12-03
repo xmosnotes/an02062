@@ -5,6 +5,7 @@
 #define _ETHERNET_H_
 
 #include "xud_ncm.h"
+#include "gpio.h"
 
 extern int ipAddressServer;
 extern int ipAddressClient;
@@ -27,7 +28,8 @@ struct packet_stats_t
 
 extern struct packet_stats_t stats;
 
-void EthernetFrameHandler(client interface usb_cdc_ncm_if cdc_ncm);
+void EthernetFrameHandler(client interface usb_cdc_ncm_if cdc_ncm,
+                          client interface board_gpio_if gpio);
 
 void onesChecksum(unsigned int startsum, unsigned short data[], int begin, int end, int to);
 

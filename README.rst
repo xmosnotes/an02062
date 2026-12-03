@@ -10,7 +10,7 @@ AN02062: USB CDC-NCM Class for Ethernet over USB
 :description: Ethernet over USB using CDC-NCM, with a web-based board control demo
 :category: Networking
 :keywords: USB, Ethernet
-:hardware: XK-EVK-XU316
+:hardware: XK-EVK-XU316, XK-EVK-XU316-AIV
 
 *******
 Summary

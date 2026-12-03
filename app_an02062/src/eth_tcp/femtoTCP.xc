@@ -67,7 +67,8 @@ void tcpString(char s[], unsigned int rsp_packet[], unsigned &rsp_len) {
     return;
 }
 
-void processTCPPacket(unsigned int packet[], unsigned len, unsigned int rsp_packet[], unsigned &rsp_len) {
+void processTCPPacket(unsigned int packet[], unsigned len, unsigned int rsp_packet[],
+                      unsigned &rsp_len, client interface board_gpio_if gpio) {
     rsp_len = 0;
     if (len < HEADERS_LEN_TCP)
         return;
@@ -138,7 +139,7 @@ void processTCPPacket(unsigned int packet[], unsigned len, unsigned int rsp_pack
 
     if (packetLength > 0) {
         if (destPortRev == 0x5000) { // HTTP
-            httpProcess(packet, 34 + headerLength, packetLength, rsp_packet, rsp_len);
+            httpProcess(packet, 34 + headerLength, packetLength, rsp_packet, rsp_len, gpio);
         }
     }
     if (packet[11] & 0x08000000) { // PSH

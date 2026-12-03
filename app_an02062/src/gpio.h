@@ -4,17 +4,21 @@
 #ifndef _GPIO_H_
 #define _GPIO_H_
 
-/* XK-EVK-XU316 general purpose LEDs and push-buttons */
+#ifdef AN02062_AIV
+#define GPIO_TILE       tile[1]
+#define NUM_LEDS        2   /* Green and red channels of one bi-colour LED. */
+#define NUM_BUTTONS     1
+#else
+#define GPIO_TILE       tile[0]
 #define NUM_LEDS        4
 #define NUM_BUTTONS     2
+#endif
 
-/* Set the LEDs from a bit mask, bit n set turns LED n on */
-void ledsSet(unsigned mask);
+interface board_gpio_if {
+    void set_leds(unsigned mask);
+    unsigned get_leds();
+    unsigned get_buttons();
+};
 
-/* Returns the LED bit mask last set by ledsSet() */
-unsigned ledsGet(void);
-
-/* Returns the button state as a bit mask, bit n set means button n is pressed */
-unsigned buttonsGet(void);
-
+void BoardGpio(server interface board_gpio_if gpio);
 #endif

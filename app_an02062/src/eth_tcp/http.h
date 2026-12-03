@@ -4,6 +4,9 @@
 #ifndef _HTTP_H_
 #define _HTTP_H_
 
-void httpProcess(unsigned int packet[], int charOffset, int packetLength, unsigned int rsp_packet[], unsigned &rsp_len);
+#include "gpio.h"
+
+void httpProcess(unsigned int packet[], int charOffset, int packetLength,
+                 unsigned int rsp_packet[], unsigned &rsp_len, client interface board_gpio_if gpio);
 
 #endif
