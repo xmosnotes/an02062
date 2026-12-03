@@ -23,15 +23,30 @@ static unsigned build(unsigned bytes, unsigned count, unsigned limit)
     return ncm_ntb_finish(ntb, used, count);
 }
 
+/* The number of frames of a given size that fit below an NTB size limit,
+ * worked out from the alignment rule rather than by calling the builder. */
+static unsigned capacity(unsigned bytes, unsigned limit)
+{
+    unsigned count = 0;
+    unsigned used = NCM_TX_HEADER_SIZE;
+    while (count < NCM_TX_DATAGRAMS && NCM_FRAME_OFFSET(used) + bytes <= limit) {
+        used = NCM_FRAME_OFFSET(used) + bytes;
+        count++;
+    }
+    return count;
+}
+
 static void round_trips(void)
 {
     const unsigned lengths[] = {14, 42, 60, 64, 424, 512, 1500, 1514};
     for (unsigned i = 0; i < sizeof(frame); ++i)
         frame[i] = (unsigned char)i;
     for (unsigned i = 0; i < sizeof(lengths) / sizeof(lengths[0]); ++i) {
-        unsigned maximum = lengths[i] == 1514 || lengths[i] == 1500 ? 10 : 16;
+        unsigned maximum = capacity(lengths[i], NCM_NTB_MAX_SIZE);
+        assert(maximum >= 1);
         for (unsigned count = 1; count <= maximum; ++count) {
             unsigned length = build(lengths[i], count, NCM_NTB_MAX_SIZE);
+            assert(length <= NCM_NTB_MAX_SIZE);
             assert(ncm_get16(ntb + 6) == 65535);
             assert(ncm_ntb_parse(ntb, length, frames) == (int)count);
             for (unsigned j = 0; j < count; ++j) {
@@ -39,6 +54,10 @@ static void round_trips(void)
                 assert(frames[j].length == lengths[i]);
                 assert(!memcmp(ntb + frames[j].offset, frame, lengths[i]));
             }
+            /* One more frame is refused once the NTB or its table is full. */
+            if (count == maximum)
+                assert(!ncm_ntb_append(ntb, length, count, frame, lengths[i],
+                                       NCM_NTB_MAX_SIZE));
         }
     }
     unsigned length = build(422, 1, 2048);
@@ -52,8 +71,9 @@ static void round_trips(void)
     length = build(1514, 1, 2048);
     assert(!ncm_ntb_append(ntb, length, 1, frame, 1514, 2048));
     assert(!ncm_ntb_append(ntb, length, 1, frame, 13, 2048));
-    assert(!ncm_ntb_append(ntb, length, 16, frame, 60, 16384));
-    assert(!ncm_ntb_append(ntb, length, 1, frame, 1515, 16384));
+    assert(!ncm_ntb_append(ntb, length, NCM_TX_DATAGRAMS, frame, 60, NCM_NTB_MAX_SIZE));
+    assert(!ncm_ntb_append(ntb, length, 1, frame, 1515, NCM_NTB_MAX_SIZE));
+    assert(!ncm_ntb_append(ntb, length, 1, frame, 60, NCM_NTB_MAX_SIZE + 4));
     assert(!ncm_ntb_finish(ntb, length, 0));
 }
 
@@ -107,6 +127,7 @@ static void chained_ndps(void)
 
 static void receive_datagram_limit(void)
 {
+    /* Minimum-size frames, so that the table limit is reached at any NTB size. */
     for (unsigned count = NCM_MAX_DATAGRAMS; count <= NCM_MAX_DATAGRAMS + 1; ++count) {
         memset(ntb, 0, sizeof(ntb));
         ncm_put32(ntb, 0x484d434e);
@@ -118,9 +139,9 @@ static void receive_datagram_limit(void)
         for (unsigned i = 0; i < count; ++i) {
             unsigned offset = NCM_FRAME_OFFSET(used);
             ncm_put16(ntb + 20 + i * 4, offset);
-            ncm_put16(ntb + 22 + i * 4, 60);
-            memcpy(ntb + offset, frame, 60);
-            used = offset + 60;
+            ncm_put16(ntb + 22 + i * 4, 14);
+            memcpy(ntb + offset, frame, 14);
+            used = offset + 14;
         }
         ncm_put16(ntb + 8, used);
         int result = ncm_ntb_parse(ntb, used, frames);

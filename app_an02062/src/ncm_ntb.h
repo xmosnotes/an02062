@@ -5,7 +5,16 @@
 #define NCM_NTB_H_
 
 /* Portable, allocation-free NCM 1.0 NTB16 framing. No Ethernet FCS or NCM CRC. */
-#define NCM_NTB_MAX_SIZE 16384
+
+/* Largest NTB accepted from, and sent to, the host. The endpoint task holds
+ * three buffers of this size. NCM requires at least 2048 bytes, which carries
+ * one full-size Ethernet frame; the default leaves room for two. */
+#ifndef NCM_NTB_MAX_SIZE
+#define NCM_NTB_MAX_SIZE 4096
+#endif
+#if NCM_NTB_MAX_SIZE < 2048 || NCM_NTB_MAX_SIZE > 65532 || NCM_NTB_MAX_SIZE % 4
+#error NCM_NTB_MAX_SIZE must be a multiple of 4 from 2048 to 65532
+#endif
 #define NCM_MAX_DATAGRAMS 32
 #define NCM_MAX_FRAME_SIZE 1514
 #define NCM_TX_DATAGRAMS 16

@@ -55,7 +55,7 @@ Implemented subset
 The device advertises NCM version 1.0 (``bcdNcmVersion = 0x0100``) with:
 
 * NTB16 headers and datagram pointer tables.
-* A maximum NTB size of 16384 bytes in each direction.
+* A maximum NTB size of 4096 bytes in each direction.
 * Up to 32 received datagrams and 16 transmitted datagrams per NTB.
 * A maximum Ethernet frame size of 1514 bytes, excluding the Ethernet FCS.
 * Four-byte alignment of pointer tables and Ethernet payloads, with a payload
@@ -122,7 +122,7 @@ configured and the request addresses the communications interface:
    * - GET_NTB_FORMAT / SET_NTB_FORMAT
      - Reports or selects format 0 (NTB16); NTB32 is rejected.
    * - GET_NTB_INPUT_SIZE / SET_NTB_INPUT_SIZE
-     - Reports or selects the device-to-host NTB limit, from 2048 to 16384 bytes.
+     - Reports or selects the device-to-host NTB limit, from 2048 to 4096 bytes.
    * - GET_CRC_MODE / SET_CRC_MODE
      - Reports or selects mode 0 (no appended datagram CRC).
    * - SET_ETHERNET_PACKET_FILTER
@@ -231,10 +231,17 @@ in :numref:`task_diagram`:
 
    Task diagram of the CDC-NCM example
 
-The endpoint task has one 16 KiB receive NTB, two 16 KiB transmit NTBs and a
+The endpoint task has one 4 KiB receive NTB, two 4 KiB transmit NTBs and a
 separate buffer that receives each USB OUT packet. Nothing is allocated
 dynamically. An OUT packet is copied into the receive NTB only after its length
 has been checked against the space remaining.
+
+The NTB size is set by ``NCM_NTB_MAX_SIZE`` in ``ncm_ntb.h``, and is the value
+reported to the host in both directions. An NTB of 4096 bytes holds two
+full-size Ethernet frames, or more smaller ones. NCM allows as little as 2048
+bytes, which holds one full-size frame. A larger value lets the host and the
+device aggregate more frames into each USB transfer, at a cost of three times
+the increase in memory.
 
 An NTB usually spans several USB packets. Received packets are accumulated until
 the block is complete, which is signalled by the block length in its header, by
