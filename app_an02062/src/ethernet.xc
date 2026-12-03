@@ -257,14 +257,13 @@ static int makeMDNSResponse(unsigned int packet[]) {
     (packet, char[])[k++] = 0;
     (packet, char[])[k++] = 255; // TTL2
     (packet, char[])[k++] = 0; // data length
-    (packet, char[])[k++] = 10; // data length
-    (packet, char[])[k++] = 5;
-    (packet, char[])[k++] = 'l';
-    (packet, char[])[k++] = 'o';
-    (packet, char[])[k++] = 'c';
-    (packet, char[])[k++] = 'a';
-    (packet, char[])[k++] = 'l';
-    (packet, char[])[k++] = 0; // Domain name end
+    (packet, char[])[k++] = 5; // data length
+    /* Next domain name. In mDNS this is the record's own name, sent as a
+     * compression pointer to the name in the A record, which follows the
+     * 12 byte DNS header (RFC 6762 section 6.1) */
+    (packet, char[])[k++] = 0xC0;
+    (packet, char[])[k++] = 12;
+    /* Type bit map: block 0, 1 byte, only an A record (type 1) exists */
     (packet, char[])[k++] = 0;
     (packet, char[])[k++] = 1;
     (packet, char[])[k++] = 0x40;
