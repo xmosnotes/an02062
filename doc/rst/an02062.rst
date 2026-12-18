@@ -454,11 +454,12 @@ the links to switch the LEDs, and press a push button to see the page update.
 If the browser insists on HTTPS, allow plain HTTP for this address.
 
 .. figure:: ../img/browser_controls.*
-   :alt: The AN02062 browser page, with LED and push-button controls on the left and network statistics on the right.
+   :alt: A browser window at http://xmos-ncm.local/ showing board controls and network statistics.
    :align: center
 
-   The browser demo with simulated board state and packet counters. LED 2
-   is on and button 0 is pressed.
+   The demo at ``http://xmos-ncm.local/``. The browser frame is illustrative;
+   the page was rendered with simulated board state and packet counters.
+   LED 2 is on and button 0 is pressed.
 
 If the host does not obtain an address by DHCP, temporarily assign it
 ``169.254.170.170/16`` with no gateway, and remove the setting afterwards. The
