@@ -86,6 +86,7 @@ interval.
 
 .. _usb_descriptors:
 .. figure:: ../img/usb_descriptors.*
+   :alt: USB device, configuration, and interface association descriptors above the communications and data interfaces. The data interface has an idle setting and an active setting with two bulk endpoints.
    :width: 95%
    :align: center
 
@@ -174,6 +175,7 @@ list. :numref:`ntb_structure` shows an NTB carrying two frames.
 
 .. _ntb_structure:
 .. figure:: ../img/ntb_structure.*
+   :alt: The NTB16 transfer header points to the datagram pointer table, and the two table entries point to their Ethernet frames. Two zero fields terminate the table.
    :width: 100%
    :align: center
 
@@ -222,6 +224,7 @@ in :numref:`task_diagram`:
 
 .. _task_diagram:
 .. figure:: ../img/task_diagram.*
+   :alt: The USB host connects to four tasks on the USB tile through the USB PHY. The Ethernet frame handler connects to the board LEDs and push buttons.
    :width: 95%
    :align: center
 
