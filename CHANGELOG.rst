@@ -12,9 +12,9 @@ an02062 change log
 
     - lib_logging: Added dependency 3.5.0
 
-    - lib_xassert: Added dependency 5.1.0
+    - lib_uip: Added dependency 0.1.0
 
-    - lib_uip: Added dependency 1.0.0
+    - lib_xassert: Added dependency 5.1.0
 
     - lib_xud: Added dependency 4.0.1
 

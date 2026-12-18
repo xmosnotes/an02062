@@ -84,7 +84,7 @@ Required libraries (dependencies)
 * `lib_xud <https://www.xmos.com/libraries/lib_xud>`_ (https://www.xmos.com/libraries/lib_xud)
 * `lib_logging <https://www.xmos.com/libraries/lib_logging>`_ (https://www.xmos.com/libraries/lib_logging)
 * `lib_xassert <https://www.xmos.com/libraries/lib_xassert>`_ (https://www.xmos.com/libraries/lib_xassert)
-* `lib_uip <https://www.github.com/xross/lib_uip>`_ (https://www.github.com/xross/lib_uip)
+* `lib_uip <https://github.com/xmos/lib_uip>`_ (https://github.com/xmos/lib_uip)
 
 *************************
 Related application notes
