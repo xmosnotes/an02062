@@ -23,7 +23,7 @@
 #define NCM_UIP_BUFFERS 4
 #endif
 /* The most bytes of a request, and of a response other than a static one */
-#define NCM_UIP_HTTP_LIMIT 1460
+#define NCM_UIP_HTTP_LIMIT 1460u
 #define NCM_UIP_BODY_SIZE (NCM_UIP_HTTP_LIMIT - 100 + 1)
 #define NCM_UIP_FRAME_SIZE 1514
 /* Service one connection per tick; uIP expects a 500 ms period per connection. */
