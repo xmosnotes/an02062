@@ -94,8 +94,8 @@ interval.
 
 .. important::
 
-   The product ID, ``NCM_PRODUCT_ID``, defaults to the placeholder ``0x0000``
-   under the XMOS vendor ID. A product must use its own VID/PID pair and unique
+   The example build sets ``NCM_PRODUCT_ID`` to ``0x0151`` under the XMOS
+   vendor ID ``0x20B1``. A product must use its own VID/PID pair and unique
    MAC addresses.
 
 Control requests and link state

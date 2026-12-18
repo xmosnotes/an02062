@@ -45,8 +45,7 @@ Known issues
 * Basic high-speed operation has been checked on macOS 15.5 (24F74): native NCM
   binding, DHCP, ping, mDNS, HTTP and LED-control responses. Windows 11 and Linux,
   full-speed operation and suspend/resume still require hardware tests.
-* The USB PID is a development placeholder (``0x0000``). An assigned PID and
-  documentation/software part numbers are required before publication.
+* Documentation and software part numbers are required before publication.
 * Switching alternate settings or reconfiguring while bulk IN traffic is
   pending requires validation: an already-armed packet is retained until XUD
   reports completion or a bus reset.
