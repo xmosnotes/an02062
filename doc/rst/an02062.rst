@@ -372,7 +372,7 @@ Special attention should be paid to the section on
 `Installation of prerequisite tools <https://www.xmos.com/documentation/XM-014363-PC/html/installation/install-configure/install-tools/install_prerequisites.html>`_.
 
 The application is built using the `xcommon-cmake <https://www.xmos.com/file/xcommon-cmake-documentation/?version=latest>`_
-build system, which is provided with the XTC tools and is based on `CMake <https://cmake.org/>`_.
+build system, which is provided with the XTC Tools and is based on CMake.
 
 The ``an02062`` software ZIP package should be downloaded and extracted to a chosen working
 directory.
@@ -452,6 +452,13 @@ automatically, then check the connection::
 Open ``http://xmos-ncm.local/`` or ``http://169.254.85.85/`` in a browser. Use
 the links to switch the LEDs, and press a push button to see the page update.
 If the browser insists on HTTPS, allow plain HTTP for this address.
+
+.. figure:: ../img/browser_controls.*
+   :alt: The AN02062 browser page, with LED and push-button controls on the left and network statistics on the right.
+   :align: center
+
+   The browser demo with simulated board state and packet counters. LED 2
+   is on and button 0 is pressed.
 
 If the host does not obtain an address by DHCP, temporarily assign it
 ``169.254.170.170/16`` with no gateway, and remove the setting afterwards. The
