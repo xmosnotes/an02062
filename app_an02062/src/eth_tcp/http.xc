@@ -28,10 +28,10 @@ static const char buttonScript[] =
     " try{\n"
     "  const r=await fetch('/buttons',{cache:'no-store',signal:abort.signal});\n"
     "  const state=Number(await r.text());\n"
-    "  if(r.ok&&Number.isInteger(state))buttons.forEach((cell,i)=>{\n"
+    "  if(r.ok&&Number.isInteger(state))buttons.forEach((badge,i)=>{\n"
     "   const pressed=(state>>i)&1;\n"
-    "   cell.textContent=pressed?'Pressed':'Released';\n"
-    "   cell.className=pressed?'button on':'button off';\n"
+    "   badge.textContent=pressed?'Pressed':'Released';\n"
+    "   badge.className=pressed?'button on':'button off';\n"
     "  });\n"
     " }catch(e){}finally{clearTimeout(timeout);}\n"
     " setTimeout(pollButtons,250);\n"
@@ -40,33 +40,36 @@ static const char buttonScript[] =
 
 /* Keep styling in its own response rather than growing the single-frame page. */
 static const char pageStyle[] =
-    ":root{font:15px system-ui,sans-serif;color:#19304a;background:#edf3f8}"
-    "body{max-width:760px;margin:40px auto;padding:0 20px}"
-    "h1{font-size:22px;background:#12324d;color:white;padding:24px;border-radius:14px}"
+    ":root{font:15px system-ui,sans-serif;color:#d1d3d4;background:#17181a;color-scheme:dark}"
+    "body{max-width:760px;margin:40px auto;padding:0 16px}"
+    "h1{margin:0;font-size:22px;color:#fff;padding:24px;border-radius:14px;"
+    "background:linear-gradient(90deg,#2b9cff,#00c850) bottom/100% 4px no-repeat #25272a}"
     "small{display:block;font-size:11px;font-weight:400;letter-spacing:.1em;"
-    "text-transform:uppercase;margin-top:8px;color:#a7d4f1}"
+    "text-transform:uppercase;margin-top:8px;color:#44bbf1}"
+    "main{display:grid;grid-template-columns:1fr 1fr;gap:20px}"
     "h2{text-transform:uppercase;font-size:12px;letter-spacing:.12em;"
-    "color:#51677c;margin:26px 0 12px}"
-    "table{width:100%;border-collapse:separate;border-spacing:0;background:white;"
-    "border-radius:12px;overflow:hidden;box-shadow:0 4px 20px #16334d0d}"
-    /* Rows with and without a link are the same height. Values and links sit
-     * on the right; LED and button states are centred. */
-    "td{padding:10px 14px;border-bottom:1px solid #edf3f8}"
-    "tr:last-child td{border:0}"
-    "td+td{text-align:right;font-variant-numeric:tabular-nums}"
-    ".on,.off{text-align:center;width:30%;height:30px}"
-    ".on{background:#dcfce7;color:#166534;font-weight:700}"
-    ".off{background:#f1f5f9;color:#64748b}"
-    "a{display:inline-block;padding:6px 12px;border-radius:7px;background:#e0efff;"
-    "color:#12528b;text-decoration:none}"
-    "a:hover,a:focus{background:#c5e2ff}"
-    "@media(max-width:500px){body{margin:16px auto}td{padding:8px}}";
+    "color:#a5abb0;margin:24px 0 10px}"
+    "table{width:100%;border-spacing:0;background:#25272a;border-radius:12px;overflow:hidden}"
+    "th,td{padding:8px 12px;border-bottom:1px solid #3a3c3f}"
+    "tr:last-child>*{border:0}"
+    "th{text-align:left;font-weight:400}"
+    "td{text-align:right;font-variant-numeric:tabular-nums}"
+    ".controls td:nth-child(2){text-align:center}"
+    "a,.on,.off{display:inline-block;padding:6px 10px;border-radius:7px;white-space:nowrap}"
+    ".on{background:#1e382a;color:#75d598}"
+    ".off{background:#36393d;color:#c3c8cc}"
+    "a{background:#16324d;color:#44bbf1;text-decoration:none}"
+    "a:hover,a:focus{background:#1d4a73}"
+    "a:focus-visible{outline:2px solid #44bbf1;outline-offset:2px}"
+    "@media(max-width:680px){body{margin:16px auto}main{grid-template-columns:1fr;gap:0}}";
 
 /* The page is built in body[] using these. If the page would exceed the
  * response budget nothing more is added, and buildPage() fails. */
 #define PUT(s)              bodyLen = textAppend(body, bodyLen, BODY_SIZE, s)
 #define PUT_NUM(n)          bodyLen = textAppendUint(body, bodyLen, BODY_SIZE, n)
-#define PUT_ROW(name, n)    PUT("<tr><td>" name "</td><td>"); PUT_NUM(n); PUT("</td></tr>\n")
+/* Keep the markup compact for the HTTP buffer. Each th labels its row, and
+ * HTML allows the cell and row end tags to be omitted. */
+#define PUT_ROW(name, n)    PUT("<tr><th>" name "<td>"); PUT_NUM(n); PUT("\n")
 
 static int buildPage(char body[])
 {
@@ -79,43 +82,43 @@ static int buildPage(char body[])
 
     unsigned bodyLen = 0;
 
-    PUT("<!DOCTYPE html>\n<html><head><title>XMOS CDC-NCM</title>\n"
-        "<meta name=viewport content=\"width=device-width\">\n"
+    PUT("<!DOCTYPE html>\n<html lang=en><head><title>XMOS CDC-NCM</title>\n"
+        "<meta charset=utf-8><meta name=viewport content=\"width=device-width,initial-scale=1\">\n"
         "<link rel=stylesheet href=\"/style.css\">\n"
         "<script src=\"/buttons.js\" defer></script>\n"
-        "</head><body>\n<h1>XMOS CDC-NCM<small>Ethernet over USB</small></h1>\n");
+        "</head><body>\n<h1>XMOS CDC-NCM<small>Ethernet over USB</small></h1>\n<main>\n");
 
     /* Board controls. Each link carries the complete LED mask to apply, so
      * refreshing the page does not change the LEDs again */
-    PUT("<h2>Board controls</h2>\n<table>\n");
+    PUT("<section><h2>Board controls</h2>\n<table class=controls>\n");
     for (int i = 0; i < NUM_LEDS; i++) {
         unsigned ledOn = (leds >> i) & 1;
-        PUT("<tr><td>LED ");
+        PUT("<tr><th>LED ");
         PUT_NUM(i);
-        PUT("</td><td class=");
+        PUT("<td><span class=");
         PUT(stateClass[ledOn]);
         PUT(">");
         PUT(ledState[ledOn]);
-        PUT("</td><td><a href=\"/?led=");
+        PUT("</span><td><a href=\"/?led=");
         PUT_NUM(leds ^ (1 << i));
         PUT("\">Turn ");
         PUT(stateClass[!ledOn]);
-        PUT("</a></td></tr>\n");
+        PUT("</a>\n");
     }
     for (int i = 0; i < NUM_BUTTONS; i++) {
         unsigned pressed = (buttons >> i) & 1;
-        PUT("<tr><td>Button ");
+        PUT("<tr><th>Button ");
         PUT_NUM(i);
-        PUT("</td><td class=\"button ");
+        PUT("<td><span class=\"button ");
         PUT(stateClass[pressed]);
         PUT("\">");
         PUT(buttonState[pressed]);
-        PUT("</td><td></td></tr>\n");
+        PUT("</span><td>\n");
     }
-    PUT("</table>\n");
+    PUT("</table></section>\n");
 
-    /* The Refresh link updates the counters on demand. */
-    PUT("<h2>Network statistics</h2>\n<table>\n");
+    /* The page shows a snapshot of the counters, refreshed on demand. */
+    PUT("<section><h2>Network statistics</h2>\n<table>\n");
     PUT_ROW("Packets received", stats.total_rx_packets);
     PUT_ROW("Packets transmitted", stats.total_tx_packets);
     PUT_ROW("ARP packets received", stats.arp_rx_packets);
@@ -124,7 +127,7 @@ static int buildPage(char body[])
     PUT_ROW("ICMP packets received", stats.icmp_rx_packets);
     PUT_ROW("Bytes received", stats.total_rx_bytes);
     PUT_ROW("Bytes transmitted", stats.total_tx_bytes);
-    PUT("</table>\n<p><a href=\"/\">Refresh</a></p>\n</body></html>\n");
+    PUT("</table>\n<p><a href=\"/\">Refresh counters</a></p></section>\n</main></body></html>\n");
     return bodyLen < BODY_SIZE;
 }
 
