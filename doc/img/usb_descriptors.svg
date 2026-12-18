@@ -5,16 +5,16 @@
   <desc>The device has a configuration with two interfaces grouped by an Interface Association Descriptor. The communications interface contains CDC functional descriptors and a notification endpoint. The data interface has an idle setting and an active setting with bulk endpoints.</desc>
   <defs>
     <linearGradient id="accent">
-      <stop stop-color="#1399db"/>
-      <stop offset="1" stop-color="#b8e720"/>
+      <stop stop-color="#2b9cff"/>
+      <stop offset="1" stop-color="#00c850"/>
     </linearGradient>
   </defs>
 
-  <rect width="900" height="626" rx="18" fill="#17181a"/>
+  <rect width="900" height="626" rx="18" fill="#222222"/>
   <rect x="28" y="20" width="844" height="4" rx="2" fill="url(#accent)"/>
   <text x="28" y="59" font-size="25" font-weight="bold" fill="#fff">USB descriptor hierarchy</text>
   <text x="872" y="57" text-anchor="end" font-size="16" font-weight="bold"
-        letter-spacing="2" fill="#b8e720">AN02062</text>
+        letter-spacing="2" fill="#00c850">AN02062</text>
 
   <g fill="none" stroke="#a5abb0" stroke-width="1.5">
     <path d="M280 119 H310 M580 119 H610"/>
@@ -39,12 +39,12 @@
     <text x="628" y="151">CDC function, NCM subclass</text>
   </g>
 
-  <rect x="28" y="204" width="412" height="394" rx="12" fill="#25272a" stroke="#1399db"/>
-  <text x="46" y="232" font-size="14" font-weight="bold" letter-spacing="1.1" fill="#44bbf1">INTERFACE 0</text>
+  <rect x="28" y="204" width="412" height="394" rx="12" fill="#25272a" stroke="#2b9cff"/>
+  <text x="46" y="232" font-size="14" font-weight="bold" letter-spacing="1.1" fill="#2b9cff">INTERFACE 0</text>
   <text x="46" y="259" font-size="22" font-weight="bold" fill="#fff">Communications</text>
   <text x="46" y="282" font-size="15" fill="#d1d3d4">CDC communications class · NCM subclass 0x0D</text>
   <path d="M46 296 H422" stroke="#454b4e"/>
-  <text x="46" y="321" font-size="14" font-weight="bold" letter-spacing=".9" fill="#44bbf1">CDC FUNCTIONAL DESCRIPTORS</text>
+  <text x="46" y="321" font-size="14" font-weight="bold" letter-spacing=".9" fill="#2b9cff">CDC FUNCTIONAL DESCRIPTORS</text>
   <g fill="#fff" font-size="16" font-weight="bold">
     <text x="46" y="351">Header</text>
     <text x="46" y="389">Union</text>
@@ -59,22 +59,22 @@
     <text x="213" y="481">1.0 · no optional capabilities</text>
   </g>
   <path d="M46 364 H422 M46 402 H422 M46 458 H422" stroke="#454b4e"/>
-  <rect x="46" y="508" width="376" height="72" rx="8" fill="#1c313b"/>
-  <text x="62" y="536" font-size="17" font-weight="bold" fill="#bdeaff">0x81 · Notification endpoint</text>
+  <rect x="46" y="508" width="376" height="72" rx="8" fill="#1b344d"/>
+  <text x="62" y="536" font-size="17" font-weight="bold" fill="#bcdfff">0x81 · Notification endpoint</text>
   <text x="62" y="561" font-size="15" fill="#d1d3d4">Interrupt IN · 16 bytes · every 32 ms</text>
 
-  <rect x="460" y="204" width="412" height="394" rx="12" fill="#25272a" stroke="#b8e720"/>
-  <text x="478" y="232" font-size="14" font-weight="bold" letter-spacing="1.1" fill="#b8e720">INTERFACE 1</text>
+  <rect x="460" y="204" width="412" height="394" rx="12" fill="#25272a" stroke="#00c850"/>
+  <text x="478" y="232" font-size="14" font-weight="bold" letter-spacing="1.1" fill="#00c850">INTERFACE 1</text>
   <text x="478" y="259" font-size="22" font-weight="bold" fill="#fff">Data</text>
   <text x="478" y="282" font-size="15" fill="#d1d3d4">CDC data class · NCM data protocol 0x01</text>
   <path d="M478 296 H854" stroke="#454b4e"/>
   <rect x="478" y="307" width="376" height="67" rx="8" fill="#343739"/>
   <text x="494" y="333" font-size="17" font-weight="bold" fill="#fff">Alternate setting 0</text>
   <text x="494" y="355" font-size="15" fill="#d1d3d4">Idle · no endpoints</text>
-  <rect x="478" y="389" width="376" height="191" rx="8" fill="#2d3423" stroke="#7d9632"/>
-  <text x="494" y="416" font-size="17" font-weight="bold" fill="#e5f4b2">Alternate setting 1</text>
+  <rect x="478" y="389" width="376" height="191" rx="8" fill="#18372a" stroke="#59826c"/>
+  <text x="494" y="416" font-size="17" font-weight="bold" fill="#8ff7ba">Alternate setting 1</text>
   <text x="494" y="439" font-size="15" fill="#d1d3d4">Active · bulk endpoints</text>
-  <path d="M494 451 H838" stroke="#65744a"/>
+  <path d="M494 451 H838" stroke="#59826c"/>
   <text x="494" y="476" font-size="16" font-weight="bold" fill="#fff">0x01 · Bulk OUT</text>
   <text x="644" y="476" font-size="15" fill="#d1d3d4">Host-to-device NTBs</text>
   <text x="494" y="508" font-size="16" font-weight="bold" fill="#fff">0x82 · Bulk IN</text>

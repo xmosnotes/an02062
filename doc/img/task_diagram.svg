@@ -5,20 +5,20 @@
   <desc>The USB host connects to XUD_Main through the USB PHY. Separate channels connect XUD_Main to Endpoint0 and CdcNcmEndpointsHandler. The endpoint task exchanges Ethernet frames with EthernetFrameHandler, which reads buttons and drives LEDs via GPIO.</desc>
   <defs>
     <linearGradient id="accent">
-      <stop stop-color="#1399db"/>
-      <stop offset="1" stop-color="#b8e720"/>
+      <stop stop-color="#2b9cff"/>
+      <stop offset="1" stop-color="#00c850"/>
     </linearGradient>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
             markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-      <path d="M0 0 L10 5 L0 10 Z" fill="#44bbf1"/>
+      <path d="M0 0 L10 5 L0 10 Z" fill="#2b9cff"/>
     </marker>
   </defs>
 
-  <rect width="900" height="560" rx="18" fill="#17181a"/>
+  <rect width="900" height="560" rx="18" fill="#222222"/>
   <rect x="28" y="20" width="844" height="4" rx="2" fill="url(#accent)"/>
   <text x="28" y="59" font-size="25" font-weight="bold" fill="#fff">CDC-NCM tasks</text>
   <text x="872" y="57" text-anchor="end" font-size="16" font-weight="bold"
-        letter-spacing="2" fill="#b8e720">AN02062</text>
+        letter-spacing="2" fill="#00c850">AN02062</text>
 
   <rect x="150" y="83" width="722" height="384" rx="10" fill="#1e2022" stroke="#646d71"/>
   <text x="170" y="113" font-size="17" font-weight="bold" fill="#d1d3d4">XCORE.AI USB tile</text>
@@ -35,13 +35,13 @@
     <text x="730" y="521">LEDs and push buttons</text>
   </g>
 
-  <g fill="#2b3222" stroke="#b8e720">
+  <g fill="#18372a" stroke="#00c850">
     <rect x="306" y="235" width="126" height="72" rx="12"/>
     <rect x="606" y="137" width="248" height="69" rx="12"/>
     <rect x="606" y="235" width="248" height="72" rx="12"/>
     <rect x="606" y="360" width="248" height="75" rx="12"/>
   </g>
-  <g text-anchor="middle" font-family="monospace" font-weight="bold" font-size="16" fill="#e5f4b2">
+  <g text-anchor="middle" font-family="monospace" font-weight="bold" font-size="16" fill="#8ff7ba">
     <text x="369" y="262">XUD_Main</text>
     <text x="730" y="163">Endpoint0</text>
     <text x="730" y="262">CdcNcmEndpointsHandler</text>
@@ -54,7 +54,7 @@
     <text x="730" y="412">IPv4 and browser demo</text>
   </g>
 
-  <g fill="none" stroke="#44bbf1" stroke-width="2" marker-end="url(#arrow)">
+  <g fill="none" stroke="#2b9cff" stroke-width="2" marker-end="url(#arrow)">
     <path d="M134 271 H162" marker-start="url(#arrow)"/>
     <path d="M270 271 H300" marker-start="url(#arrow)"/>
     <path d="M369 228 V172 H598" marker-start="url(#arrow)"/>
@@ -63,13 +63,13 @@
     <path d="M730 314 V353" marker-start="url(#arrow)"/>
     <path d="M730 443 V486" marker-start="url(#arrow)"/>
   </g>
-  <rect x="132" y="245" width="32" height="18" rx="3" fill="#17181a"/>
+  <rect x="132" y="245" width="32" height="18" rx="3" fill="#222222"/>
   <g font-size="14" fill="#d1d3d4">
     <text x="148" y="259" text-anchor="middle">USB</text>
     <text x="285" y="259" text-anchor="middle">I/O</text>
     <text x="744" y="466">GPIO</text>
   </g>
-  <g font-family="monospace" font-size="14" fill="#bdeaff">
+  <g font-family="monospace" font-size="14" fill="#bcdfff">
     <text x="434" y="161">c_ep_out[0]</text>
     <text x="434" y="193">c_ep_in[0]</text>
     <text x="450" y="257">c_ep_out[1]</text>
@@ -79,7 +79,7 @@
     <text x="744" y="339">usb_cdc_ncm_if</text>
   </g>
 
-  <text x="170" y="367" font-size="14" font-weight="bold" letter-spacing="1.2" fill="#44bbf1">USB ENDPOINTS</text>
+  <text x="170" y="367" font-size="14" font-weight="bold" letter-spacing="1.2" fill="#2b9cff">USB ENDPOINTS</text>
   <g font-size="15" fill="#d1d3d4">
     <text x="170" y="394">EP0: control</text>
     <text x="170" y="420">0x81: interrupt IN</text>
