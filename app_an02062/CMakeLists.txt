@@ -13,7 +13,7 @@ set(APP_COMPILER_FLAGS -O3 -g -report -DUSE_XSCOPE=1 -fxscope -DNCM_UIP_BUFFERS=
 set (APP_DEPENDENT_MODULES "lib_xud(4.0.1)"
                            "lib_logging(3.5.0)"
                            "lib_xassert(5.1.0)"
-                           "xross/lib_uip(1.0.0)"
+                           "lib_uip"
                           )
 
 set(XMOS_SANDBOX_DIR ${CMAKE_CURRENT_LIST_DIR}/../..)
