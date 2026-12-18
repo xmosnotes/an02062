@@ -170,6 +170,19 @@ class Network(unittest.TestCase):
         fin = self.send(tcp(seq, ack + len(response), 0x10))
         self.assertEqual(fin[47], 0x11)
 
+    def test_request_with_tcp_options(self):
+        syn_ack = self.send(tcp(1024, 0, 2))
+        self.assertEqual(syn_ack[47], 0x12)
+        ack = int.from_bytes(syn_ack[38:42], "big") + 1
+        self.send(tcp(1025, ack, 0x10))
+
+        request = b"GET / HTTP/1.0\r\n\r\n"
+        options = b"\x01" * 4  # Four TCP NOP options before the HTTP payload.
+        self.send(tcp(1025, ack, 0x18, request, options=options))
+
+        length = self.lib.ncm_uip_take_request(self.request)
+        self.assertEqual(self.request.raw[:length], request)
+
     def test_request_limits_and_reuse(self):
         for port, field, expected in (
             (50001, b"Content-Length: 3000", b"413 "),

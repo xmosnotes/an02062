@@ -129,8 +129,10 @@ larger than a reduced limit, it is discarded. All other requests, and requests
 with an invalid direction, value, interface or data length, are stalled.
 
 Endpoint 0 passes configuration and input-size changes to the endpoint task
-through ``ncm_control_if``. The endpoint task owns the transport buffers and
-all of their state, so the two tasks share no global variables.
+through ``ncm_control_if``. For ``SET_INTERFACE`` on interface 0, it also asks
+the endpoint task to reset the interrupt IN data toggle after any queued
+completion. The endpoint task owns the transport buffers and all of their
+state, so the two tasks share no global variables.
 
 The data interface is active only once configuration 1 and alternate setting 1
 have been selected. The notification endpoint then reports the connection speed
@@ -272,15 +274,19 @@ The application exchanges whole Ethernet frames with the endpoint task through
    :start-at: interface usb_cdc_ncm_if
    :end-at: };
 
-``read_frame`` waits for a received frame and copies it to the caller.
+Wait for the ``frame_ready()`` notification, then call ``read_frame()`` to
+copy the next received frame. ``read_frame()`` clears the notification and
+returns a length of zero if no frame is available, for example after a link
+reset. The endpoint task raises ``frame_ready()`` again if another datagram
+remains in the receive NTB.
+
 ``send_frame`` waits until there is space, then copies a frame into the NTB
 under construction. It returns once the frame is queued, without waiting for the
 host to receive it.
 
 Both calls need a buffer of at least 1514 bytes. Frame lengths exclude the
 Ethernet FCS and must be between 14 and 1514 bytes; ``send_frame`` ignores a
-frame of any other length. ``is_frame_available`` allows polling, but the
-example uses the blocking ``read_frame`` instead.
+frame of any other length.
 
 Web demo and limitations
 ========================

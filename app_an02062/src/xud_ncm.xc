@@ -26,6 +26,7 @@
 #include "xud_ncm.h"
 
 #define FLUSH_TICKS (250 * XS1_TIMER_MHZ) /* 250 us maximum aggregation wait */
+#define EP_ADDR_NCM_NOTIFY_IN 0x81       /* Communications interface interrupt IN */
 
 /* Bulk endpoint max packet size for the active bus speed (USB 2.0 HS or FS). */
 static unsigned packet_size(XUD_BusSpeed_t speed)
@@ -153,7 +154,37 @@ void CdcNcmEndpointsHandler(chanend c_notify, chanend c_out, chanend c_in,
             notify_start(ep_notify, (notify_words, unsigned char[]),
                          notify_pending, notify_busy, enabled, packet);
 
+        /* A queued interrupt IN completion updates the toggle in lib_xud.
+         * Consume it before resetting the toggle for SET_INTERFACE. An armed
+         * packet that has not completed keeps its buffer and uses the new toggle. */
+#pragma ordered
         select {
+        /* Interrupt IN notification completion or bus-state change. After bus
+         * resume while configured, re-send speed and connection state. */
+        case XUD_SetData_Select(c_notify, ep_notify, result):
+            notify_busy = 0;
+            if (result == XUD_RES_UPDATE) {
+                XUD_BusState_t state = XUD_GetBusState(ep_notify, null);
+                if (state == XUD_BUS_RESET) {
+                    XUD_ResetEndpoint(ep_notify, null);
+                    notify_pending = configured = enabled = 0;
+                    link_generation++;
+                    suspended &= ~4u;
+                } else {
+                    if (state == XUD_BUS_SUSPEND) suspended |= 4;
+                    if (state == XUD_BUS_RESUME) {
+                        suspended &= ~4u;
+                        if (configured) notify_pending = 3;
+                    }
+                    XUD_AckBusState(ep_notify, null);
+                }
+            }
+            break;
+
+        case control.reset_notification_toggle():
+            XUD_ResetEpStateByAddr(EP_ADDR_NCM_NOTIFY_IN);
+            break;
+
         /* EP0: SET_CONFIGURATION or SET_INTERFACE on the NCM data interface.
          * Reset NTB assembly and sequence numbering; if an IN packet is already
          * armed in XUD, leave its buffer untouched until XUD finishes with it. */
@@ -297,28 +328,6 @@ void CdcNcmEndpointsHandler(chanend c_notify, chanend c_out, chanend c_in,
             } else if (tx_busy) {
                 /* Do not reuse an in-flight buffer after an unexpected error. */
                 tx_busy = tx_abort = 0;
-            }
-            break;
-
-        /* Interrupt IN notification completion or bus-state change. After bus
-         * resume while configured, re-send speed and connection state. */
-        case XUD_SetData_Select(c_notify, ep_notify, result):
-            notify_busy = 0;
-            if (result == XUD_RES_UPDATE) {
-                XUD_BusState_t state = XUD_GetBusState(ep_notify, null);
-                if (state == XUD_BUS_RESET) {
-                    XUD_ResetEndpoint(ep_notify, null);
-                    notify_pending = configured = enabled = 0;
-                    link_generation++;
-                    suspended &= ~4u;
-                } else {
-                    if (state == XUD_BUS_SUSPEND) suspended |= 4;
-                    if (state == XUD_BUS_RESUME) {
-                        suspended &= ~4u;
-                        if (configured) notify_pending = 3;
-                    }
-                    XUD_AckBusState(ep_notify, null);
-                }
             }
             break;
 

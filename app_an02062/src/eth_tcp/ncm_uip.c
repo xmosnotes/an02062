@@ -145,6 +145,11 @@ static void write_response(http_slot_t *slot, const char *header, unsigned heade
     slot->phase = WRITING;
 }
 
+static unsigned tcp_header_length(const unsigned char frame[])
+{
+    return (frame[ETH_HEADER + UIP_IPH_LEN + 12] >> 4) * 4;
+}
+
 static void read_data(http_slot_t *slot)
 {
     unsigned length = uip_datalen();
@@ -152,8 +157,11 @@ static void read_data(http_slot_t *slot)
         write_response(slot, too_large, sizeof too_large - 1, "", 0);
         return;
     }
+    /* uIP accounts for options in the data length, but its receive pointer
+     * assumes a TCP header without options. The input path validates this header. */
+    const unsigned char *payload = uip_buf + ETH_HEADER + UIP_IPH_LEN + tcp_header_length(uip_buf);
     unsigned seek = slot->used < 3 ? 0 : slot->used - 3;
-    memcpy(slot->data + slot->used, uip_appdata, length);
+    memcpy(slot->data + slot->used, payload, length);
     slot->used += length;
     if (!slot->header_end) {
         for (; seek + 4 <= slot->used; ++seek) {
@@ -363,7 +371,7 @@ unsigned ncm_uip_input(const unsigned char rx[], unsigned length, unsigned char 
     if (rx[23] == UIP_PROTO_TCP) {
         if (ip_len < 40)
             return 0;
-        const unsigned tcp_len = (rx[46] >> 4) * 4;
+        const unsigned tcp_len = tcp_header_length(rx);
         if ((rx[47] & 0x20) || tcp_len < 20 || ip_len < 20 + tcp_len)
             return 0;
         /* Leave request data with the client until there is a buffer for it. */

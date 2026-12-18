@@ -18,6 +18,7 @@ interface usb_cdc_ncm_if {
 /* Endpoint task owns all transport state; EP0 never shares mutable globals. */
 interface ncm_control_if {
     void set_link(unsigned configured, unsigned alternate);
+    void reset_notification_toggle();
     unsigned set_input_size(unsigned size);
 };
 

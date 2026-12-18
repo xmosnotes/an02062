@@ -143,10 +143,8 @@ void Endpoint0(chanend c_out, chanend c_in, client interface ncm_control_if cont
                                           alternate, input_size, control) : XUD_RES_ERR;
                 handled = 1;
 
-            /* `SET_INTERFACE`: interface 0 has only alt-setting 0; interface 1
-             * switches between alt-setting 0 (zero-bandwidth idle) and 1 (active
-             * bulk IN/OUT). Reset the bulk endpoints' DATA0/DATA1 toggles per
-             * USB 2.0 section 9.1.1.5 and notify the endpoint task. */
+            /* Reset the selected interface's endpoint toggles per USB 2.0
+             * section 9.1.1.5, even if its alternate setting does not change. */
             } else if (type == USB_BMREQ_H2D_STANDARD_INT && sp.bRequest == USB_SET_INTERFACE) {
                 handled = 1;
                 result = XUD_RES_ERR;
@@ -158,6 +156,8 @@ void Endpoint0(chanend c_out, chanend c_in, client interface ncm_control_if cont
                         XUD_ResetEpStateByAddr(EP_ADDR_NCM_DATA_OUT);
                         XUD_ResetEpStateByAddr(EP_ADDR_NCM_DATA_IN);
                         control.set_link(configured, alternate);
+                    } else {
+                        control.reset_notification_toggle();
                     }
                     result = XUD_DoSetRequestStatus(ep_in);
                 }
