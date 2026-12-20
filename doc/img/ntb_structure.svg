@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="495" viewBox="0 0 900 495"
+     font-family="Helvetica, Arial, sans-serif">
+  <title>NTB16 block with two Ethernet frames</title>
+  <desc>The 12-byte transfer header points to the first datagram pointer table. The table contains two offset and length pairs pointing to the Ethernet frames, then a terminating zero pair. Padding and reserved space are shown schematically.</desc>
+  <defs>
+    <linearGradient id="accent">
+      <stop stop-color="#2b9cff"/>
+      <stop offset="1" stop-color="#00c850"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#2b9cff"/>
+    </marker>
+  </defs>
+
+  <rect width="900" height="495" rx="18" fill="#222222"/>
+  <rect x="28" y="20" width="844" height="4" rx="2" fill="url(#accent)"/>
+  <text x="28" y="59" font-size="25" font-weight="bold" fill="#fff">NTB16 framing</text>
+  <text x="872" y="57" text-anchor="end" font-size="16" font-weight="bold"
+        letter-spacing="2" fill="#00c850">AN02062</text>
+
+  <text x="28" y="94" font-size="17" font-weight="bold" fill="#2b9cff">NTH16 · Transfer header (12 bytes)</text>
+  <text x="872" y="94" text-anchor="end" font-size="15" fill="#d1d3d4">Little-endian fields</text>
+  <rect x="28" y="107" width="844" height="63" rx="6" fill="#1b344d" stroke="#2b9cff"/>
+  <path d="M160 107 V170 M336 107 V170 M482 107 V170 M646 107 V170" stroke="#527da5"/>
+  <g text-anchor="middle" font-family="monospace" font-size="16" fill="#fff">
+    <text x="94" y="134">NCMH</text>
+    <text x="248" y="134">wHeaderLength</text>
+    <text x="409" y="134">wSequence</text>
+    <text x="564" y="134">wBlockLength</text>
+    <text x="759" y="134">wNdpIndex</text>
+  </g>
+  <g text-anchor="middle" font-size="14" fill="#d1d3d4">
+    <text x="94" y="155">4 bytes</text>
+    <text x="248" y="155">2 bytes</text>
+    <text x="409" y="155">2 bytes</text>
+    <text x="564" y="155">2 bytes</text>
+    <text x="759" y="155">2 bytes</text>
+  </g>
+  <path d="M759 175 V195 H236 V231" fill="none" stroke="#2b9cff" stroke-width="2"
+        marker-end="url(#arrow)"/>
+
+  <text x="28" y="224" font-size="17" font-weight="bold" fill="#fff">One USB bulk transfer</text>
+  <text x="872" y="224" text-anchor="end" font-size="15" fill="#d1d3d4">wBlockLength bytes</text>
+  <g stroke="#222222" stroke-width="2">
+    <rect x="28" y="238" width="100" height="60" fill="#2b9cff"/>
+    <rect x="128" y="238" width="154" height="60" fill="#8ff7ba"/>
+    <rect x="282" y="238" width="88" height="60" fill="#343739"/>
+    <rect x="370" y="238" width="211" height="60" fill="#00c850"/>
+    <rect x="581" y="238" width="62" height="60" fill="#343739"/>
+    <rect x="643" y="238" width="229" height="60" fill="#00c850"/>
+  </g>
+  <g text-anchor="middle" font-size="16" font-weight="bold" fill="#222222">
+    <text x="78" y="274">NTH16</text>
+    <text x="205" y="274">NDP16</text>
+    <text x="475.5" y="274">Ethernet frame 0</text>
+    <text x="757.5" y="274">Ethernet frame 1</text>
+  </g>
+  <g text-anchor="middle" font-size="14" fill="#d1d3d4">
+    <text x="326" y="266">Reserved</text>
+    <text x="326" y="284">and pad</text>
+    <text x="612" y="274">Pad</text>
+  </g>
+
+  <g fill="none" stroke="#2b9cff" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M388 381 V334 H374 V303"/>
+    <path d="M581 381 V334 H647 V303"/>
+  </g>
+  <text x="28" y="368" font-size="17" font-weight="bold" fill="#00c850">NDP16 · Datagram pointer table</text>
+  <rect x="28" y="387" width="844" height="59" rx="6" fill="#18372a" stroke="#00c850"/>
+  <path d="M109 387 V446 M199 387 V446 M340 387 V446 M436 387 V446 M533 387 V446
+           M629 387 V446 M726 387 V446 M799 387 V446" stroke="#59826c"/>
+  <g text-anchor="middle" font-family="monospace" font-size="14" fill="#fff">
+    <text x="68.5" y="422">NCM0</text>
+    <text x="154" y="422">wLength</text>
+    <text x="269.5" y="422">wNextNdpIndex</text>
+    <text x="388" y="412">wDatagram</text>
+    <text x="388" y="430">Index[0]</text>
+    <text x="484.5" y="412">wDatagram</text>
+    <text x="484.5" y="430">Length[0]</text>
+    <text x="581" y="412">wDatagram</text>
+    <text x="581" y="430">Index[1]</text>
+    <text x="677.5" y="412">wDatagram</text>
+    <text x="677.5" y="430">Length[1]</text>
+    <text x="762.5" y="422">0</text>
+    <text x="835.5" y="422">0</text>
+  </g>
+  <text x="28" y="472" font-size="15" fill="#d1d3d4">wNextNdpIndex is zero if there is no next table.</text>
+  <text x="872" y="472" text-anchor="end" font-size="15" fill="#d1d3d4">A zero index and length end the list.</text>
+</svg>
