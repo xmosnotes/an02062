@@ -112,8 +112,9 @@ static XUD_Result_t class_request(XUD_ep ep_out, XUD_ep ep_in,
                 return XUD_RES_ERR;
             return XUD_DoSetRequestStatus(ep_in);
 
-        /* Mandatory CDC-ECM request even when `bmNetworkCapabilities` advertises no
-         * filter support: accept any valid 5-bit filter mask as a no-op. */
+        /* Advertised in `bmNetworkCapabilities` so that hosts can bridge the
+         * interface: accept any valid 5-bit filter mask as a no-op. The device
+         * sends only its own frames, so there is nothing to filter. */
         case SET_ETHERNET_PACKET_FILTER:
             if (sp.wLength || (sp.wValue & ~0x1f))
                 return XUD_RES_ERR;

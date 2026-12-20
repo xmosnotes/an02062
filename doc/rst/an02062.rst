@@ -121,7 +121,9 @@ configured and the request addresses the communications interface:
    * - GET_CRC_MODE / SET_CRC_MODE
      - Reports or selects mode 0 (no appended datagram CRC).
    * - SET_ETHERNET_PACKET_FILTER
-     - Accepted, but no filtering is applied or advertised.
+     - Advertised in ``bmNetworkCapabilities`` and accepted, but no filtering is
+       applied. Hosts need it to bridge the interface, for example for macOS
+       Internet Sharing.
 
 Format and CRC-mode changes are accepted only while the data interface is
 inactive. An input-size change is rejected while an NTB is being transmitted,

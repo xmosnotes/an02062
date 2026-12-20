@@ -57,7 +57,7 @@ static void check_configuration(const unsigned char *config, unsigned size, unsi
             interface_endpoints++;
         } else if (type == 0x24 && descriptor[2] == 0x1a) {
             assert(bytes == 6 && get16(descriptor + 3) == 0x0100);
-            assert(descriptor[5] == 0);
+            assert(descriptor[5] == 0x01);   /* SetEthernetPacketFilter */
             ncm++;
         } else if (type == 0x24 && descriptor[2] == 0x0f) {
             assert(bytes == 13 && descriptor[3] == 3);

@@ -24,8 +24,10 @@ static unsigned char devDesc[] = {
 
 /* IAD, CDC-NCM control interface and data interface alternate settings.
  * Total: 9+8+9+5+5+13+6+7+9+9+7+7 = 94 bytes.
- * bmNetworkCapabilities=0: fixed MAC/MTU, NTB16 only, no optional CRC,
- * packet-filter programming or extended SET_NTB_INPUT_SIZE. */
+ * bmNetworkCapabilities=0x01: SetEthernetPacketFilter is supported (it is
+ * accepted as a no-op). Without it, hosts cannot set the interface to
+ * promiscuous mode, so cannot bridge it: macOS Internet Sharing fails. Fixed
+ * MAC/MTU, NTB16 only, no optional CRC or extended SET_NTB_INPUT_SIZE. */
 #define NCM_CONFIGURATION(packet, interval) \
     9, 2, 94, 0, 2, 1, 0, 0x80, 200, \
     8, 11, 0, 2, 0x02, 0x0d, 0x00, 0, \
@@ -33,7 +35,7 @@ static unsigned char devDesc[] = {
     5, 0x24, 0, 0x20, 0x01, \
     5, 0x24, 6, 0, 1, \
     13, 0x24, 0x0f, 3, 0, 0, 0, 0, LO(NCM_MAX_FRAME_SIZE), HI(NCM_MAX_FRAME_SIZE), 0, 0, 0, \
-    6, 0x24, 0x1a, 0x00, 0x01, 0, \
+    6, 0x24, 0x1a, 0x00, 0x01, 0x01, \
     7, 5, 0x81, 3, 16, 0, interval, \
     9, 4, 1, 0, 0, 0x0a, 0, 1, 0, \
     9, 4, 1, 1, 2, 0x0a, 0, 1, 0, \
